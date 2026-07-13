@@ -1,0 +1,25 @@
+@import "tailwindcss";
+
+@theme {
+    --color-primary: #059669;
+    --color-on-primary: #FFFFFF;
+    --color-secondary: #10B981;
+    --color-accent: #EA580C;
+    --color-background: #ECFDF5;
+    --color-foreground: #064E3B;
+    --color-muted: #E8F1F3;
+    --color-border: #A7F3D0;
+    --color-destructive: #DC2626;
+
+    --font-rubik: 'Rubik', sans-serif;
+    --font-sans: 'Nunito Sans', sans-serif;
+}
+
+@layer base {
+    body {
+        @apply bg-background text-foreground font-sans;
+    }
+    h1, h2, h3, h4, h5, h6 {
+        @apply font-rubik;
+    }
+}
