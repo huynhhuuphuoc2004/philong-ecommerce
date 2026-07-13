@@ -89,13 +89,13 @@
                 </form>
             </div>
             <!-- Mock Chart -->
-            <div class="flex items-end justify-between relative pt-8 pb-6 border-b border-gray-100 pl-12 pr-4" style="height: 320px;">
+            <div class="flex items-end justify-between relative pt-16 pb-0 border-b border-gray-100 pl-12 pr-4" style="height: 320px;">
                 <!-- Y-axis lines -->
                 @php
                     $step = $maxRevenue > 0 ? ceil($maxRevenue / 5) : 1000000;
                     if($step < 1000000 && $maxRevenue > 0) $step = ceil($step / 100000) * 100000;
                 @endphp
-                <div class="absolute inset-0 flex flex-col justify-between pointer-events-none pt-8 pb-6 pl-12 pr-4">
+                <div class="absolute inset-0 flex flex-col justify-between pointer-events-none pt-16 pb-8 pl-12 pr-4">
                     @for($i = 5; $i >= 0; $i--)
                         @php
                             $val = $i * $step;
@@ -114,20 +114,20 @@
                         // Minimum height for visual effect if 0
                         $visualHeight = max($height, 2); 
                     @endphp
-                    <div class="flex-1 flex justify-center z-10 relative group h-full items-end" title="{{ $data['date'] }}">
-                        <div class="w-10 md:w-16 rounded-lg transition-all duration-300 {{ $data['revenue'] == $maxRevenue && $maxRevenue > 0 ? 'relative opacity-100 shadow-lg' : 'hover:opacity-80 opacity-70' }}" style="height: {{ $visualHeight }}%; background-color: #4ade80;">
-                            @if($data['revenue'] == $maxRevenue && $maxRevenue > 0)
-                                <div class="absolute -top-10 left-1/2 transform -translate-x-1/2 text-white text-[10px] font-bold py-1 px-2 rounded-md whitespace-nowrap z-20" style="background-color: #4ade80;">
-                                    {{ number_format($data['revenue'], 0, ',', '.') }}đ
-                                </div>
-                                <div class="absolute -top-2 left-1/2 transform -translate-x-1/2 w-2.5 h-2.5 rounded-full bg-white border-[3px]" style="border-color: #4ade80;"></div>
-                            @elseif($data['revenue'] > 0)
-                                <div class="absolute -top-10 left-1/2 transform -translate-x-1/2 bg-gray-800 text-white text-[10px] font-bold py-1 px-2 rounded-md whitespace-nowrap z-20 opacity-0 group-hover:opacity-100 transition-opacity">
-                                    {{ number_format($data['revenue'], 0, ',', '.') }}đ
-                                </div>
-                            @endif
+                    <div class="flex-1 flex flex-col justify-end items-center h-full z-10 group" title="{{ $data['date'] }}">
+                        <div class="w-full flex-1 flex justify-center items-end relative">
+                            <div class="w-10 md:w-16 rounded-2xl transition-all duration-300 {{ $data['revenue'] == $maxRevenue && $maxRevenue > 0 ? 'relative opacity-100 shadow-lg' : 'hover:opacity-80 opacity-70' }}" style="height: {{ $visualHeight }}%; background-color: #4ade80;">
+                                @if($data['revenue'] == $maxRevenue && $maxRevenue > 0)
+                                    <div class="absolute -top-20 left-1/2 transform -translate-x-1/2 text-white text-[11px] font-bold py-1.5 px-2.5 rounded-lg whitespace-nowrap z-20 shadow-sm" style="background-color: #4ade80;">
+                                        {{ number_format($data['revenue'], 0, ',', '.') }}đ
+                                    </div>
+                                    <div class="absolute -top-8 left-1/2 transform -translate-x-1/2 w-2.5 h-2.5 rounded-full bg-white border-[3px]" style="border-color: #4ade80;"></div>
+                                @endif
+                            </div>
                         </div>
-                        <span class="absolute top-full mt-2 text-[12px] font-medium text-gray-600">{{ $data['day'] }}</span>
+                        <div class="h-8 flex items-center justify-center mt-1">
+                            <span class="text-[12px] font-medium text-gray-600">{{ $data['day'] }}</span>
+                        </div>
                     </div>
                 @endforeach
             </div>

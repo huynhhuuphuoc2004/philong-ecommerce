@@ -27,8 +27,8 @@ class DashboardController extends Controller
         $maxRevenue = 0;
         
         $dayMap = [
-            'Mon' => 'T2', 'Tue' => 'T3', 'Wed' => 'T4', 'Thu' => 'T5', 
-            'Fri' => 'T6', 'Sat' => 'T7', 'Sun' => 'CN'
+            'Mon' => 'Thứ 2', 'Tue' => 'Thứ 3', 'Wed' => 'Thứ 4', 'Thu' => 'Thứ 5', 
+            'Fri' => 'Thứ 6', 'Sat' => 'Thứ 7', 'Sun' => 'CN'
         ];
 
         for ($i = 6; $i >= 0; $i--) {
