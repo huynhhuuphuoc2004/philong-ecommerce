@@ -33,7 +33,6 @@ class Product extends Model
         });
     }
 
-    // Trả về giá hiệu lực (sale hoặc giá gốc)
     public function getEffectivePriceAttribute(): float
     {
         return $this->sale_price ?? $this->price;
@@ -69,5 +68,11 @@ class Product extends Model
         return $this->belongsToMany(AttributeValue::class, 'product_attribute_values')
                     ->withPivot('attribute_id')
                     ->withTimestamps();
+    }
+
+    // Quan hệ tới chi tiết đơn hàng
+    public function orderItems()
+    {
+        return $this->hasMany(OrderItem::class);
     }
 }

@@ -11,7 +11,7 @@
     --color-border: #A7F3D0;
     --color-destructive: #DC2626;
 
-    --font-rubik: 'Rubik', sans-serif;
+    --font-rubik: 'Montserrat', sans-serif;
     --font-sans: 'Nunito Sans', sans-serif;
 }
 
@@ -21,5 +21,43 @@
     }
     h1, h2, h3, h4, h5, h6 {
         @apply font-rubik;
+    }
+    
+    /* Bổ sung style cho nội dung trình soạn thảo (CKEditor) */
+    .prose {
+        @apply text-gray-700 leading-relaxed;
+    }
+    .prose table {
+        @apply w-full border-collapse my-6 text-sm text-left text-gray-700 rounded-xl overflow-hidden shadow-sm ring-1 ring-gray-200;
+    }
+    .prose thead {
+        @apply bg-gray-100 text-gray-900;
+    }
+    .prose th, .prose td {
+        @apply border border-gray-200 px-4 py-3 align-top;
+    }
+    .prose th {
+        @apply font-bold whitespace-nowrap bg-gray-50;
+    }
+    .prose tbody tr:nth-child(even) {
+        @apply bg-gray-50/50;
+    }
+    .prose tbody tr:hover {
+        @apply bg-gray-50 transition-colors;
+    }
+    .prose ul {
+        @apply list-disc list-inside mb-4 space-y-1 ml-2;
+    }
+    .prose ol {
+        @apply list-decimal list-inside mb-4 space-y-1 ml-2;
+    }
+    .prose p {
+        @apply mb-4;
+    }
+    .prose h2, .prose h3 {
+        @apply mt-8 mb-4 font-bold text-gray-900;
+    }
+    .prose strong {
+        @apply font-semibold text-gray-900;
     }
 }

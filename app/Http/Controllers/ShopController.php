@@ -8,6 +8,7 @@ namespace App\Http\Controllers;
 use App\Models\Product;
 use App\Models\Category;
 use App\Models\Attribute;
+use App\Models\Contact;
 use Illuminate\Http\Request;
 
 class ShopController extends Controller
@@ -15,17 +16,36 @@ class ShopController extends Controller
     // Trang chủ - hiển thị sản phẩm nổi bật, danh mục nổi bật
     public function index()
     {
-        $featured   = Product::where('is_active', true)->where('featured', true)->with('category')->latest()->take(8)->get();
-        $categories = Category::whereNull('parent_id')->withCount('products')->take(8)->get();
-        $newProducts = Product::where('is_active', true)->with('category')->latest()->take(8)->get();
+        $banner     = \App\Models\Banner::first();
+        $featured   = Product::where('is_active', true)->whereNotNull('sale_price')->where('sale_price', '>', 0)->with('category')->orderBy('featured', 'desc')->latest()->take(8)->get();
+        $featuredProducts = Product::where('is_active', true)->where('featured', true)->with('category')->orderByRaw('CASE WHEN sale_price IS NOT NULL AND sale_price > 0 THEN 1 ELSE 0 END DESC')->latest()->take(8)->get();
+        $categories = Category::whereNull('parent_id')->defaultOrder()->with(['products' => function ($query) {
+            $query->where('is_active', true)
+                  ->orderBy('featured', 'desc')
+                  ->orderByRaw('CASE WHEN sale_price IS NOT NULL AND sale_price > 0 THEN 1 ELSE 0 END DESC')
+                  ->latest()
+                  ->take(4);
+        }, 'attributes.values'])->get();
+        $newProducts = Product::where('is_active', true)->with('category')->orderBy('featured', 'desc')->orderByRaw('CASE WHEN sale_price IS NOT NULL AND sale_price > 0 THEN 1 ELSE 0 END DESC')->latest()->take(8)->get();
 
-        return view('shop.index', compact('featured', 'categories', 'newProducts'));
+        return view('shop.index', compact('banner', 'featured', 'featuredProducts', 'categories', 'newProducts'));
     }
 
     // Trang danh sách sản phẩm với bộ lọc động
     public function products(Request $request)
     {
         $query = Product::where('is_active', true)->with('category');
+
+        // Tìm kiếm theo từ khóa (q hoặc search)
+        if ($request->filled('q') || $request->filled('search')) {
+            $keyword = $request->input('q', $request->input('search'));
+            $query->where(function($q) use ($keyword) {
+                $q->where('name', 'like', "%{$keyword}%")
+                  ->orWhere('sku', 'like', "%{$keyword}%")
+                  ->orWhere('description', 'like', "%{$keyword}%")
+                  ->orWhereHas('category', fn($c) => $c->where('name', 'like', "%{$keyword}%"));
+            });
+        }
 
         // Lọc theo danh mục
         if ($request->filled('category')) {
@@ -40,9 +60,26 @@ class ShopController extends Controller
             $query->where('price', '<=', $request->max_price);
         }
 
+        // Lọc sản phẩm khuyến mãi
+        if ($request->filled('sale')) {
+            $query->whereNotNull('sale_price')->where('sale_price', '>', 0);
+        }
+
+        // Lọc sản phẩm nổi bật
+        if ($request->filled('featured')) {
+            $query->where('featured', true);
+        }
+
+        // Lọc theo nhóm thuộc tính (ví dụ: bấm vào header CPU - BỘ XỬ LÝ, MAINBOARD...)
+        if ($request->filled('attribute_id')) {
+            $query->whereHas('productAttributeValues', function ($q) use ($request) {
+                $q->where('attribute_id', $request->attribute_id);
+            });
+        }
+
         // Lọc theo thuộc tính động (ví dụ: Socket, Bus...)
-        if ($request->filled('attrs')) {
-            foreach ($request->attrs as $attributeId => $valueId) {
+        if ($request->has('attrs') && is_array($request->input('attrs'))) {
+            foreach ($request->input('attrs') as $attributeId => $valueId) {
                 if ($valueId) {
                     $query->whereHas('productAttributeValues', function ($q) use ($attributeId, $valueId) {
                         $q->where('attribute_id', $attributeId)
@@ -53,15 +90,27 @@ class ShopController extends Controller
         }
 
         // Sắp xếp
-        match ($request->sort) {
-            'price_asc'  => $query->orderBy('price'),
-            'price_desc' => $query->orderByDesc('price'),
-            'newest'     => $query->latest(),
-            default      => $query->latest(),
-        };
+        if ($request->filled('sort')) {
+            switch ($request->sort) {
+                case 'price_asc':
+                    $query->orderBy('sale_price', 'asc')->orderBy('price', 'asc');
+                    break;
+                case 'price_desc':
+                    $query->orderBy('sale_price', 'desc')->orderBy('price', 'desc');
+                    break;
+                case 'newest':
+                    $query->latest();
+                    break;
+            }
+        } else {
+            $query->latest();
+        }
 
-        $products   = $query->paginate(12)->withQueryString();
-        $categories = Category::whereNull('parent_id')->withCount('products')->get();
+        // DEBUG: uncomment to view SQL
+        // dd($query->toSql(), $query->getBindings());
+
+        $products = $query->paginate(12)->appends($request->all());
+        $categories = Category::whereNull('parent_id')->defaultOrder()->with(['attributes.values'])->withCount('products')->get();
         $attributes = Attribute::with('values')->get();
 
         return view('shop.products', compact('products', 'categories', 'attributes'));
@@ -81,5 +130,71 @@ class ShopController extends Controller
                            ->take(4)->get();
 
         return view('shop.product', compact('product', 'related'));
+    }
+
+    // Hiển thị form liên hệ
+    public function contact()
+    {
+        return view('shop.contact');
+    }
+
+    // Xử lý lưu tin nhắn liên hệ
+    public function storeContact(Request $request)
+    {
+        $request->validate([
+            'name'    => 'required|string|max:255',
+            'email'   => 'required|email|max:255',
+            'phone'   => 'nullable|string|max:20',
+            'subject' => 'nullable|string|max:255',
+            'message' => 'required|string',
+        ]);
+
+        Contact::create([
+            'name'    => $request->name,
+            'email'   => $request->email,
+            'phone'   => $request->phone,
+            'subject' => $request->subject,
+            'message' => $request->message,
+        ]);
+
+        return redirect()->route('contact')->with('success', 'Tin nhắn của bạn đã được gửi. Chúng tôi sẽ phản hồi sớm nhất có thể!');
+    }
+
+    // Xem chi tiết đơn hàng (dành cho User)
+    public function orderShow($order_number)
+    {
+        $order = \App\Models\Order::where('order_number', $order_number)
+                    ->where('user_id', auth()->id())
+                    ->with('items.product')
+                    ->firstOrFail();
+
+        return view('shop.order', compact('order'));
+    }
+
+    // Khách hàng tự hủy đơn hàng
+    public function orderCancel($order_number)
+    {
+        $order = \App\Models\Order::where('order_number', $order_number)
+                    ->where('user_id', auth()->id())
+                    ->with('items.product', 'items.variant')
+                    ->firstOrFail();
+
+        if ($order->status !== 'pending') {
+            return redirect()->back()->with('error', 'Đơn hàng đã được xác nhận hoặc xử lý, bạn không thể tự hủy. Vui lòng liên hệ trực tiếp với Admin để được hỗ trợ!');
+        }
+
+        // Hoàn lại tồn kho khi khách hàng hủy đơn
+        foreach ($order->items as $item) {
+            if ($item->product) {
+                $item->product->increment('stock', $item->quantity);
+            }
+            if ($item->variant) {
+                $item->variant->increment('stock', $item->quantity);
+            }
+        }
+
+        $order->update(['status' => 'cancelled']);
+
+        return redirect()->back()->with('success', 'Đơn hàng #' . $order->order_number . ' đã được hủy thành công và hoàn lại tồn kho.');
     }
 }

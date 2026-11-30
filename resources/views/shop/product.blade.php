@@ -2,9 +2,52 @@
 
 @section('title', '- ' . $product->name)
 
+@section('styles')
+<style>
+    /* Bổ sung style cho bảng thông số kỹ thuật (CKEditor) */
+    .prose table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 1.5rem;
+        margin-bottom: 1.5rem;
+        font-size: 0.875rem;
+        text-align: left;
+        color: #374151;
+        border-radius: 0.5rem;
+        overflow: hidden;
+        border: 1px solid #e5e7eb;
+    }
+    .prose thead {
+        background-color: #f3f4f6;
+        color: #111827;
+    }
+    .prose th, .prose td {
+        border: 1px solid #e5e7eb;
+        padding: 0.75rem 1rem;
+        vertical-align: top;
+    }
+    .prose th {
+        font-weight: 700;
+        white-space: nowrap;
+        background-color: #f9fafb;
+    }
+    .prose tbody tr:nth-child(even) {
+        background-color: #f9fafb;
+    }
+    .prose tbody tr:hover {
+        background-color: #f3f4f6;
+    }
+    .prose ul {
+        list-style-type: disc;
+        list-style-position: inside;
+        margin-bottom: 1rem;
+    }
+</style>
+@endsection
+
 @section('content')
 <div class="bg-gray-50 py-4 border-b">
-    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="mx-auto px-4 sm:px-6 lg:px-8" style="max-width: 1600px; width: 95%;">
         <div class="flex items-center text-sm text-gray-500 gap-2">
             <a href="{{ route('home') }}" class="hover:text-primary">Trang chủ</a>
             <span>/</span>
@@ -15,7 +58,7 @@
     </div>
 </div>
 
-<div class="container mx-auto px-4 sm:px-6 lg:px-8 py-12" x-data="{ 
+<div class="mx-auto px-4 sm:px-6 lg:px-8 py-12" style="max-width: 1600px; width: 95%;" x-data="{ 
     selectedVariant: null,
     quantity: 1,
     activeImage: '{{ $product->image ? asset('storage/'.$product->image) : 'https://placehold.co/600x600/ecfdf5/059669?text=P' }}',
@@ -61,18 +104,13 @@
             </div>
 
             <!-- Product Info -->
-            <div class="p-8 lg:p-12 flex flex-col">
+            <div class="p-6 lg:p-8 flex flex-col">
                 <span class="text-sm font-bold text-primary uppercase tracking-wider mb-2">{{ $product->category->name }}</span>
-                <h1 class="text-3xl lg:text-4xl font-extrabold font-rubik text-foreground leading-tight mb-4">
+                <h1 class="text-2xl lg:text-3xl font-extrabold font-rubik text-foreground leading-tight mb-3">
                     {{ $product->name }}
                 </h1>
                 
-                <div class="flex items-center gap-4 mb-6 text-sm text-gray-500">
-                    <div class="flex items-center gap-1">
-                        <span class="font-medium text-gray-700">SKU:</span>
-                        <span>{{ $product->sku ?? 'Đang cập nhật' }}</span>
-                    </div>
-                    <span>|</span>
+                <div class="flex items-center gap-4 mb-4 text-sm text-gray-500">
                     <div class="flex items-center gap-1">
                         <span class="font-medium text-gray-700">Tình trạng:</span>
                         @if($product->stock > 0)
@@ -86,24 +124,24 @@
                     </div>
                 </div>
 
-                <div class="flex flex-col mb-8 bg-gray-50 p-6 rounded-2xl border border-gray-100">
+                <div class="flex flex-col mb-5 bg-gray-50 p-4 rounded-2xl border border-gray-100">
                     @if($product->sale_price)
                         <div class="flex items-end gap-3">
-                            <span class="text-4xl font-extrabold text-accent">{{ number_format($product->sale_price, 0, ',', '.') }} ₫</span>
-                            <span class="text-lg text-gray-400 line-through mb-1">{{ number_format($product->price, 0, ',', '.') }} ₫</span>
+                            <span class="text-3xl font-extrabold text-accent">{{ number_format($product->sale_price, 0, ',', '.') }} ₫</span>
+                            <span class="text-base text-gray-400 line-through mb-1">{{ number_format($product->price, 0, ',', '.') }} ₫</span>
                         </div>
                     @else
-                        <span class="text-4xl font-extrabold text-foreground">{{ number_format($product->price, 0, ',', '.') }} ₫</span>
+                        <span class="text-3xl font-extrabold text-foreground">{{ number_format($product->price, 0, ',', '.') }} ₫</span>
                     @endif
                 </div>
 
                 @if($product->description)
-                <div class="text-gray-600 leading-relaxed mb-8">
-                    {{ $product->description }}
+                <div class="text-gray-600 leading-relaxed mb-6 prose prose-sm max-w-none prose-p:my-1 prose-ul:my-1 prose-li:my-0">
+                    {!! $product->description !!}
                 </div>
                 @endif
 
-                <form action="{{ route('cart.add') }}" method="POST" class="mt-auto pt-8 border-t border-gray-100">
+                <form action="{{ route('cart.add') }}" method="POST" class="pt-6 border-t border-gray-100" x-data="{ adding: false }">
                     @csrf
                     <input type="hidden" name="product_id" value="{{ $product->id }}">
                     
@@ -126,22 +164,57 @@
                     </div>
                     @endif
 
-                    <div class="flex flex-col sm:flex-row gap-4">
+                    <div class="flex flex-col sm:flex-row gap-3">
                         <!-- Quantity Selector -->
-                        <div class="flex items-center w-32 bg-white border border-gray-300 rounded-xl overflow-hidden shadow-sm">
-                            <button type="button" @click="if(quantity > 1) quantity--" class="w-10 h-12 flex items-center justify-center text-gray-500 hover:text-primary hover:bg-gray-50 transition-colors focus:outline-none">
+                        <div class="flex items-center w-28 bg-white border border-gray-300 rounded-xl overflow-hidden shadow-sm shrink-0">
+                            <button type="button" @click="if(quantity > 1) quantity--" class="w-9 h-11 flex items-center justify-center text-gray-500 hover:text-primary hover:bg-gray-50 transition-colors focus:outline-none">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"></path></svg>
                             </button>
-                            <input type="number" name="quantity" x-model="quantity" min="1" class="w-full h-12 text-center text-gray-900 font-bold border-none focus:ring-0 p-0" readonly>
-                            <button type="button" @click="quantity++" class="w-10 h-12 flex items-center justify-center text-gray-500 hover:text-primary hover:bg-gray-50 transition-colors focus:outline-none">
+                            <input type="number" name="quantity" x-model="quantity" min="1" class="w-full h-11 text-center text-gray-900 font-bold border-none focus:ring-0 p-0" readonly>
+                            <button type="button" @click="quantity++" class="w-9 h-11 flex items-center justify-center text-gray-500 hover:text-primary hover:bg-gray-50 transition-colors focus:outline-none">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
                             </button>
                         </div>
                         
-                        <button type="submit" @if($product->stock <= 0) disabled @endif
-                                class="flex-1 flex items-center justify-center gap-2 px-8 py-4 bg-primary hover:bg-secondary disabled:bg-gray-400 disabled:cursor-not-allowed text-white text-lg font-bold rounded-xl transition-all shadow-lg shadow-primary/30 transform hover:-translate-y-1 focus:outline-none">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
-                            {{ $product->stock > 0 ? 'Thêm Vào Giỏ Hàng' : 'Hết Hàng' }}
+                        <button type="submit" name="action" value="buy_now" @if($product->stock <= 0) disabled @endif
+                                class="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-primary hover:bg-secondary disabled:bg-gray-400 disabled:cursor-not-allowed text-white text-base font-bold rounded-xl transition-all shadow-sm transform hover:-translate-y-0.5 focus:outline-none whitespace-nowrap">
+                            Mua Ngay
+                        </button>
+
+                        <button type="button" 
+                                @click="
+                                    if(adding) return;
+                                    adding = true;
+                                    try {
+                                        let formData = new FormData($root);
+                                        formData.append('action', 'add_cart');
+                                        let res = await fetch('{{ route('cart.add') }}', {
+                                            method: 'POST',
+                                            body: formData,
+                                            headers: { 
+                                                'Accept': 'application/json',
+                                                'X-Requested-With': 'XMLHttpRequest'
+                                            }
+                                        });
+                                        if (!res.ok) {
+                                            alert('Server trả về lỗi: ' + res.status);
+                                        } else {
+                                            let data = await res.json();
+                                            if (data.success) {
+                                                window.dispatchEvent(new CustomEvent('cart-updated', { detail: data }));
+                                            }
+                                        }
+                                    } catch(e) {
+                                        console.error(e);
+                                        alert('Lỗi Javascript: ' + e.message);
+                                    }
+                                    adding = false;
+                                "
+                                @if($product->stock <= 0) disabled @endif
+                                :class="{ 'opacity-50 cursor-not-allowed': adding }"
+                                class="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-primary/10 hover:bg-primary disabled:bg-gray-200 disabled:text-gray-400 disabled:cursor-not-allowed text-primary hover:text-white text-base font-bold rounded-xl transition-all transform hover:-translate-y-0.5 focus:outline-none whitespace-nowrap">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                            {{ $product->stock > 0 ? 'Thêm Vào Giỏ' : 'Hết Hàng' }}
                         </button>
                     </div>
                 </form>
@@ -156,7 +229,7 @@
             <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-8 lg:p-12 prose max-w-none prose-emerald">
                 <h2 class="font-rubik text-2xl font-bold text-foreground mb-6 pb-4 border-b border-gray-100">Đặc điểm nổi bật</h2>
                 @if($product->content)
-                    {!! nl2br(e($product->content)) !!}
+                    {!! $product->content !!}
                 @else
                     <p class="text-gray-500 italic">Đang cập nhật nội dung chi tiết...</p>
                 @endif
@@ -165,7 +238,7 @@
 
         <!-- Technical Specifications -->
         <div class="lg:col-span-1">
-            <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-8 sticky top-28">
+            <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-8">
                 <h2 class="font-rubik text-xl font-bold text-foreground mb-6 pb-4 border-b border-gray-100 flex items-center gap-2">
                     <svg class="w-6 h-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"></path></svg>
                     Thông Số Kỹ Thuật
@@ -173,10 +246,15 @@
                 
                 @if($product->productAttributeValues->count() > 0)
                     <ul class="space-y-4">
-                        @foreach($product->productAttributeValues as $attrVal)
+                        @php
+                            $groupedAttributes = $product->productAttributeValues->groupBy('attribute_id');
+                        @endphp
+                        @foreach($groupedAttributes as $group)
                         <li class="flex flex-col sm:flex-row sm:items-center py-2 border-b border-gray-50 last:border-0">
-                            <span class="w-full sm:w-1/2 text-sm text-gray-500">{{ $attrVal->attribute->name }}</span>
-                            <span class="w-full sm:w-1/2 text-sm font-semibold text-gray-900 mt-1 sm:mt-0">{{ $attrVal->attributeValue->value }}</span>
+                            <span class="w-full sm:w-1/2 text-sm text-gray-500">{{ $group->first()->attribute->name ?? '' }}</span>
+                            <span class="w-full sm:w-1/2 text-sm font-semibold text-gray-900 mt-1 sm:mt-0">
+                                {{ $group->map(fn($item) => $item->attributeValue->value ?? '')->filter()->implode(', ') }}
+                            </span>
                         </li>
                         @endforeach
                     </ul>

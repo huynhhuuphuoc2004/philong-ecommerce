@@ -47,10 +47,10 @@ class Order extends Model
     public function getStatusLabelAttribute(): string
     {
         return match ($this->status) {
-            'pending'    => 'Chờ xử lý',
-            'processing' => 'Đang xử lý',
+            'pending'    => 'Chờ xác nhận',
+            'processing' => 'Đã xác nhận',
             'shipped'    => 'Đang giao hàng',
-            'completed'  => 'Hoàn thành',
+            'completed'  => 'Đã giao hàng',
             'cancelled'  => 'Đã hủy',
             default      => $this->status,
         };

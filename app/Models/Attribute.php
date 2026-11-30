@@ -12,12 +12,19 @@ class Attribute extends Model
 {
     protected $fillable = ['name', 'slug'];
 
-    // Tự động tạo slug từ name
+    // Tự động tạo slug từ name đảm bảo unique
     protected static function booted(): void
     {
         static::creating(function ($attribute) {
             if (empty($attribute->slug)) {
-                $attribute->slug = Str::slug($attribute->name);
+                $slug = Str::slug($attribute->name);
+                $originalSlug = $slug;
+                $count = 1;
+                while (static::where('slug', $slug)->exists()) {
+                    $slug = $originalSlug . '-' . $count;
+                    $count++;
+                }
+                $attribute->slug = $slug;
             }
         });
     }
@@ -26,5 +33,11 @@ class Attribute extends Model
     public function values()
     {
         return $this->hasMany(AttributeValue::class);
+    }
+
+    // Quan hệ tới danh mục
+    public function categories()
+    {
+        return $this->belongsToMany(Category::class, 'attribute_category');
     }
 }

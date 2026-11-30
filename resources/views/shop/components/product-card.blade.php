@@ -20,18 +20,13 @@
                 </span>
             @endif
             @if($product->featured)
-                <span class="bg-primary text-white text-xs font-bold px-2 py-1 rounded-md">
+                <span class="bg-red-600 text-white text-xs font-bold px-2 py-1 rounded-md shadow-sm">
                     HOT
                 </span>
             @endif
         </div>
         
-        <!-- Quick Actions -->
-        <div class="absolute right-3 top-3 translate-x-12 opacity-0 group-hover:translate-x-0 group-hover:opacity-100 transition-all duration-300 flex flex-col gap-2">
-            <button class="w-10 h-10 bg-white shadow-md rounded-full flex items-center justify-center text-gray-500 hover:text-primary hover:bg-emerald-50 transition-colors">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path></svg>
-            </button>
-        </div>
+
     </div>
 
     <!-- Content -->
@@ -45,22 +40,54 @@
             </h3>
         </a>
         
-        <div class="mt-auto pt-4 flex items-center justify-between">
+        <div class="mt-auto pt-4 flex flex-row items-center justify-between gap-1 sm:gap-2">
             <div class="flex flex-col">
                 @if($product->sale_price)
-                    <span class="text-xs text-gray-400 line-through mb-0.5">{{ number_format($product->price, 0, ',', '.') }} ₫</span>
-                    <span class="text-lg font-extrabold text-accent">{{ number_format($product->sale_price, 0, ',', '.') }} ₫</span>
+                    <span class="text-[11px] sm:text-xs text-gray-400 line-through mb-0.5 whitespace-nowrap">{{ number_format($product->price, 0, ',', '.') }} ₫</span>
+                    <span class="text-sm sm:text-base font-extrabold text-accent whitespace-nowrap">{{ number_format($product->sale_price, 0, ',', '.') }} ₫</span>
                 @else
-                    <span class="text-lg font-extrabold text-foreground">{{ number_format($product->price, 0, ',', '.') }} ₫</span>
+                    <span class="text-sm sm:text-base font-extrabold text-foreground whitespace-nowrap">{{ number_format($product->price, 0, ',', '.') }} ₫</span>
                 @endif
             </div>
             
-            <form action="{{ route('cart.add') }}" method="POST">
+            <form action="{{ route('cart.add') }}" method="POST" class="flex items-center gap-1 sm:gap-2 shrink-0" x-data="{ adding: false }">
                 @csrf
                 <input type="hidden" name="product_id" value="{{ $product->id }}">
                 <input type="hidden" name="quantity" value="1">
-                <button type="submit" class="w-10 h-10 bg-primary/10 text-primary hover:bg-primary hover:text-white rounded-full flex items-center justify-center transition-colors cursor-pointer" title="Thêm vào giỏ hàng">
-                    <svg class="w-5 h-5 pl-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                <button type="submit" name="action" value="buy_now" class="px-2 sm:px-3 py-1.5 sm:py-2 bg-primary text-white text-[11px] sm:text-xs font-bold rounded-lg shadow-sm hover:shadow-md hover:bg-primary/90 transition-all hover:-translate-y-0.5 whitespace-nowrap" title="Mua ngay">
+                    Mua ngay
+                </button>
+                <button type="button" 
+                        @click="
+                            if(adding) return;
+                            adding = true;
+                            try {
+                                let formData = new FormData($root);
+                                formData.append('action', 'add');
+                                let res = await fetch('{{ route('cart.add') }}', {
+                                    method: 'POST',
+                                    body: formData,
+                                    headers: { 
+                                        'Accept': 'application/json',
+                                        'X-Requested-With': 'XMLHttpRequest'
+                                    }
+                                });
+                                if (!res.ok) {
+                                    alert('Server trả về lỗi: ' + res.status);
+                                } else {
+                                    let data = await res.json();
+                                    if (data.success) {
+                                        window.dispatchEvent(new CustomEvent('cart-updated', { detail: data }));
+                                    }
+                                }
+                            } catch(e) {
+                                console.error(e);
+                                alert('Lỗi Javascript: ' + e.message);
+                            }
+                            adding = false;
+                        "
+                        :class="{ 'opacity-50 cursor-not-allowed': adding }" class="w-8 h-8 bg-primary/10 text-primary hover:bg-primary hover:text-white rounded-lg flex items-center justify-center transition-all hover:-translate-y-0.5 shrink-0" title="Thêm vào giỏ hàng">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
                 </button>
             </form>
         </div>

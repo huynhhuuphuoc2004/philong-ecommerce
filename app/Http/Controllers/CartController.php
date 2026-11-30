@@ -40,21 +40,36 @@ class CartController extends Controller
             }
         }
 
+        $itemData = [
+            'product_id'   => $product->id,
+            'variant_id'   => $request->variant_id,
+            'name'         => $product->name,
+            'variant_name' => optional(ProductVariant::find($request->variant_id))->name,
+            'price'        => $price,
+            'image'        => $product->image,
+            'quantity'     => $request->quantity,
+        ];
+
+        if ($request->action === 'buy_now') {
+            session()->put('buy_now_cart', [$key => $itemData]);
+            return redirect()->route('checkout.index', ['buy_now' => 1]);
+        }
+
         if (isset($cart[$key])) {
             $cart[$key]['quantity'] += $request->quantity;
         } else {
-            $cart[$key] = [
-                'product_id'   => $product->id,
-                'variant_id'   => $request->variant_id,
-                'name'         => $product->name,
-                'variant_name' => optional(ProductVariant::find($request->variant_id))->name,
-                'price'        => $price,
-                'image'        => $product->image,
-                'quantity'     => $request->quantity,
-            ];
+            $cart[$key] = $itemData;
         }
 
         session()->put('cart', $cart);
+
+        if ($request->ajax() || $request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Đã thêm "' . $product->name . '" vào giỏ hàng!',
+                'cartCount' => collect($cart)->sum('quantity')
+            ]);
+        }
 
         return redirect()->back()->with('success', 'Đã thêm "' . $product->name . '" vào giỏ hàng!');
     }

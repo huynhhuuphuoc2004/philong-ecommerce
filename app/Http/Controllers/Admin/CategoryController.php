@@ -16,7 +16,8 @@ class CategoryController extends Controller
     public function index()
     {
         $categories = Category::with('parent')->latest()->paginate(15);
-        return view('admin.categories.index', compact('categories'));
+        $parents = Category::whereNull('parent_id')->get();
+        return view('admin.categories.index', compact('categories', 'parents'));
     }
 
     // Form tạo danh mục mới
@@ -32,15 +33,10 @@ class CategoryController extends Controller
         $request->validate([
             'name'      => 'required|string|max:255',
             'parent_id' => 'nullable|exists:categories,id',
-            'image'     => 'nullable|image|max:2048',
         ]);
 
         $data = $request->only(['name', 'parent_id', 'description']);
         $data['slug'] = Str::slug($request->name);
-
-        if ($request->hasFile('image')) {
-            $data['image'] = $request->file('image')->store('categories', 'public');
-        }
 
         Category::create($data);
 
@@ -61,15 +57,10 @@ class CategoryController extends Controller
         $request->validate([
             'name'      => 'required|string|max:255',
             'parent_id' => 'nullable|exists:categories,id',
-            'image'     => 'nullable|image|max:2048',
         ]);
 
         $data = $request->only(['name', 'parent_id', 'description']);
         $data['slug'] = Str::slug($request->name);
-
-        if ($request->hasFile('image')) {
-            $data['image'] = $request->file('image')->store('categories', 'public');
-        }
 
         $category->update($data);
 

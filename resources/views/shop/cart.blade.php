@@ -4,7 +4,7 @@
 
 @section('content')
 <div class="bg-gray-50 py-8 border-b">
-    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="mx-auto px-4 sm:px-6 lg:px-8" style="max-width: 1600px; width: 95%;">
         <h1 class="text-3xl font-extrabold font-rubik text-foreground">
             Giỏ Hàng Của Bạn
         </h1>
@@ -16,7 +16,7 @@
     </div>
 </div>
 
-<div class="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
+<div class="mx-auto px-4 sm:px-6 lg:px-8 py-12" style="max-width: 1600px; width: 95%;">
     @if(count($cart) > 0)
     <div class="flex flex-col lg:flex-row gap-8">
         <div class="w-full lg:w-2/3">
@@ -44,11 +44,11 @@
                         
                         <!-- Actions -->
                         <div class="flex items-center gap-4 mt-4 sm:mt-0 w-full sm:w-auto justify-between sm:justify-end">
-                            <form action="{{ route('cart.update', $key) }}" method="POST" x-data="{ qty: {{ $item['quantity'] }} }" class="flex items-center w-28 bg-gray-50 border border-gray-200 rounded-lg overflow-hidden">
+                            <form action="{{ route('cart.update', $key) }}" method="POST" x-data="{ qty: {{ $item['quantity'] }} }" x-ref="form" class="flex items-center w-28 bg-gray-50 border border-gray-200 rounded-lg overflow-hidden">
                                 @csrf @method('PATCH')
-                                <button type="button" @click="if(qty > 1) { qty--; $el.form.submit() }" class="w-8 h-10 flex items-center justify-center text-gray-500 hover:text-primary transition-colors focus:outline-none">-</button>
+                                <button type="button" @click="if(qty > 1) { qty--; $nextTick(() => $refs.form.submit()) }" class="w-8 h-10 flex items-center justify-center text-gray-500 hover:text-primary transition-colors focus:outline-none">-</button>
                                 <input type="number" name="quantity" x-model="qty" readonly class="w-full h-10 text-center text-sm font-bold border-none focus:ring-0 p-0 bg-transparent">
-                                <button type="button" @click="qty++; $el.form.submit()" class="w-8 h-10 flex items-center justify-center text-gray-500 hover:text-primary transition-colors focus:outline-none">+</button>
+                                <button type="button" @click="qty++; $nextTick(() => $refs.form.submit())" class="w-8 h-10 flex items-center justify-center text-gray-500 hover:text-primary transition-colors focus:outline-none">+</button>
                             </form>
 
                             <form action="{{ route('cart.remove', $key) }}" method="POST">
@@ -88,14 +88,12 @@
                     <span class="text-2xl font-extrabold text-accent">{{ number_format($total, 0, ',', '.') }} ₫</span>
                 </div>
                 
-                <a href="{{ route('checkout.index') }}" class="w-full flex items-center justify-center gap-2 px-8 py-4 bg-primary hover:bg-secondary text-white text-lg font-bold rounded-xl transition-all shadow-lg shadow-primary/30 transform hover:-translate-y-1 text-center">
+                <a href="{{ route('checkout.index') }}" class="w-full flex items-center justify-center px-8 py-4 bg-primary hover:bg-secondary text-white text-lg font-bold rounded-xl transition-all shadow-lg shadow-primary/30 transform hover:-translate-y-1 text-center">
                     Tiến Hành Thanh Toán
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
                 </a>
                 
                 <div class="mt-6 text-center">
-                    <a href="{{ route('products') }}" class="text-sm font-medium text-primary hover:underline flex items-center justify-center gap-1">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                    <a href="{{ route('products') }}" class="text-sm font-medium text-primary hover:underline inline-flex items-center justify-center">
                         Tiếp tục mua sắm
                     </a>
                 </div>

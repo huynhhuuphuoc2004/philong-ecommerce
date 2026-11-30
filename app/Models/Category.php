@@ -22,6 +22,21 @@ class Category extends Model
         });
     }
 
+    // Scope sắp xếp thứ tự hiển thị danh mục chuẩn theo logic sản phẩm
+    public function scopeDefaultOrder($query)
+    {
+        return $query->orderByRaw("CASE 
+            WHEN name LIKE '%Màn hình%' OR slug LIKE '%man-hinh%' THEN 1 
+            WHEN name LIKE '%Bàn phím%' OR slug LIKE '%ban-phim%' THEN 2 
+            WHEN name LIKE '%PC%' OR slug = 'pc' THEN 3 
+            WHEN name LIKE '%Chuột%' AND name NOT LIKE '%Pad%' AND name NOT LIKE '%Lót%' THEN 4 
+            WHEN name LIKE '%Pad%' OR name LIKE '%Lót chuột%' OR slug LIKE '%pad%' OR slug LIKE '%lot-chuot%' THEN 5 
+            WHEN name LIKE '%Tai nghe%' OR slug LIKE '%tai-nghe%' THEN 6 
+            WHEN name LIKE '%Linh kiện%' OR slug LIKE '%linh-kien%' THEN 7 
+            ELSE 99 
+        END ASC")->orderBy('id', 'asc');
+    }
+
     // Quan hệ tới danh mục cha
     public function parent()
     {
@@ -38,5 +53,11 @@ class Category extends Model
     public function products()
     {
         return $this->hasMany(Product::class);
+    }
+
+    // Quan hệ tới các thuộc tính
+    public function attributes()
+    {
+        return $this->belongsToMany(Attribute::class, 'attribute_category');
     }
 }
